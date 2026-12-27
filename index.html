@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>うさファーム</title>
+<meta name="claude:search" content="うさぎの農場ゲーム（牧場・畑づくり・お店経営・村づくり・探検のシミュレーション）。チモシーなどの牧草、野菜、果物を21種類育て、うさぎ30品種のお客さんに届ける。商店街では直売所、料理屋さん、提携、オンライン販売を開いて拡張する。稼いだお金で村に施設を建て、装備を買う・作る・強化する。仲間のうさぎと未開拓の地へ出かけ、珍しい種と端材を持ち帰る。ごはんをあげたうさぎが畑を手伝う。スプリンクラーや自動収穫機で農場を自動化できる。ミント、ピンク、クリーム色のパステルカラーの絵柄と、オルゴール風の音楽。">
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 class="vh">うさファーム</h1>
+<canvas id="cv" tabindex="0" role="application" aria-label="農場。矢印キーで畑を選び、エンターキーで種まき・水やり・収穫をする。"></canvas>
+<header>
+  <div id="lv" aria-label="レベル"><b id="lvN"></b><span><i id="lvB"></i></span></div>
+  <div id="coin"><img id="coinI" alt="コイン"><b id="coinN"></b></div>
+  <button id="bSnd" class="ic" aria-label="音"></button>
+  <button id="bHelp" class="ic" aria-label="遊び方" data-open="help">？</button>
+</header>
+<button id="quest"></button>
+<div id="note" popover="manual" role="status" aria-live="polite"></div>
+<footer>
+  <div id="cats" role="group" aria-label="作物の種類"></div>
+  <p id="say" role="status" aria-live="polite" hidden></p>
+  <div id="seeds" role="radiogroup" aria-label="まく種を選ぶ"></div>
+  <nav id="nav"></nav>
+</footer>
+<dialog id="sheet" aria-labelledby="shT"><header><button id="shP" class="ic" aria-label="前の画面に戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5l-7 7 7 7" fill="none" stroke="#5d4256" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="shT"></h2><span id="shC"></span><button id="shX" class="ic" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#5d4256" stroke-width="3" stroke-linecap="round"/></svg></button></header><div id="shB"></div></dialog>
+<script src="core.js"></script>
+<script src="adv.js"></script>
+<script src="auto.js"></script>
+<script src="art.js"></script>
+<script src="town.js"></script>
+<script src="advart.js"></script>
+<script src="bgm.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
