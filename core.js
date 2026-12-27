@@ -169,6 +169,14 @@ const by = (a, id) => a.find(x => x.id === id);
 const item = id => id === 'wool' ? WOOL : crop(id) || by(DISHES, id) || by(MATS, id);
 // レベル4からは、上がるほど多くの経験がいる
 const xpFor = l => Math.round(8 * Math.pow(l, 2.15) * (1 + Math.max(0, l - 3) * .8));
+// 必要レベル：表に書いた段階（1〜35）を、実際のレベル（1〜50）に引きのばす。l0＝段階、lv＝実際のレベル
+const LV = l => l <= 3 ? l : Math.round(l + .0608 * Math.pow(l - 3, 1.59));
+// 前の版の記録を、同じものが開いているレベルに直す。lvvなし＝引きのばす前、2＝最大100だった版
+const LV2 = l => l <= 3 ? l : Math.round(l + .36 * Math.pow(l - 3, 1.5));
+const nowLv = r => { const v = r.lv || 1; if (r.lvv === 3) return v; if (!r.lvv) return LV(v); let l = 1; while (LV2(l + 1) <= v) l++; const a = LV2(l), b = LV2(l + 1); return LV(l) + Math.floor((LV(l + 1) - LV(l)) * (v - a) / (b - a)); };
+const stretch = (...a) => { for (const x of a.flat()) { x.l0 = x.lv; x.lv = LV(x.l0); } };
+stretch(CROPS, DISHES, BIZ, PARTNERS, BUNS, DECOS);
+// 引きのばす前の記録のレベルと経験を、同じものが開いているレベルに直す
 // くり返し目標：1回達成するごとに、技ポイントを1もらえる
 const LOOPS = [
   { k: 'deliver', n: 30, t: n => `注文を${n}件届ける` }, { k: 'harvest', n: 200, t: n => `作物を${n}回収穫する` }, { k: 'cook', n: 30, t: n => `料理を${n}回作る` }, { k: 'trip', n: 4, t: n => `探検に${n}回出かける` }, { k: 'net', n: 20, t: n => `オンラインで${n}箱発送する` },
@@ -177,7 +185,7 @@ const LOOPS = [
 const Core = {
   snack: 0,
   fresh(now) {
-    const S = { v: 1, coin: 20, xp: 0, lv: 1, plots: Array.from({ length: 4 }, () => ({ c: null, p: 0, wet: 0, last: null })), inv: {}, buns: [Core.bun('shiro')], orders: [], deco: [], biz: {}, seen: {}, seeds: {}, know: {}, mats: {}, gear: [], gid: 1, vil: {}, boss: {}, trip: null, last: null, auto: {}, autoOff: {}, autoSeed: 'mix', first: true, sk: {}, pt: 0, loop: null, autoT: 0, cartT: 0, q: 0, qv: 3, skip: 0, skip2: 0, st: {}, seed: 'carrot', snd: true, mus: true, t: now };
+    const S = { v: 1, coin: 20, xp: 0, lv: 1, plots: Array.from({ length: 4 }, () => ({ c: null, p: 0, wet: 0, last: null })), inv: {}, buns: [Core.bun('shiro')], orders: [], deco: [], biz: {}, seen: {}, seeds: {}, know: {}, mats: {}, gear: [], gid: 1, vil: {}, boss: {}, trip: null, last: null, auto: {}, autoOff: {}, autoSeed: 'mix', first: true, sk: {}, pt: 0, loop: null, lvv: 3, autoT: 0, cartT: 0, q: 0, qv: 3, skip: 0, skip2: 0, st: {}, seed: 'carrot', snd: true, mus: true, t: now };
     S.orders.push({ who: 'nether', need: [['carrot', 3]], coin: 18, xp: 4 });
     while (S.orders.length < 3) S.orders.push(Core.order(S));
     return S;
@@ -188,6 +196,7 @@ const Core = {
     const S = Core.fresh(now);
     if (!raw || raw.v !== 1) return S;
     for (const k in S) if (raw[k] !== undefined && raw[k] !== null) S[k] = raw[k];
+    if (raw.lvv !== 3) { const r = Math.min(.99, S.xp / xpFor(S.lv)); S.lv = nowLv(raw); S.xp = Math.floor(xpFor(S.lv) * r); S.lvv = 3; const p = Core.points(S); if (p < 0) S.pt -= p; }
     const nw = id => OLD[id] || id;
     for (const o of S.plots) { o.c = nw(o.c); o.last = nw(o.last); } S.seed = by(CROPS, nw(S.seed)) ? nw(S.seed) : 'carrot';
     const inv = {}; for (const k in S.inv) if (item(nw(k))) inv[nw(k)] = (inv[nw(k)] || 0) + S.inv[k]; S.inv = inv;
@@ -217,7 +226,7 @@ const Core = {
   },
   left(S, o) { const r = Core.speed(S) / crop(o.c).time, rem = 1 - o.p, w = Math.min(o.wet, rem); return w / (2 * r) + (rem - w) / r; },
   order(S) {
-    const pool = CROPS.filter(c => c.lv <= S.lv).slice(S.lv < 14 ? -7 : -12), need = [], k = Math.min(pool.length, 1 + (Math.random() < .5) + (S.lv > 5 && Math.random() < .35));
+    const pool = CROPS.filter(c => c.lv <= S.lv).slice(S.lv < LV(14) ? -7 : -12), need = [], k = Math.min(pool.length, 1 + (Math.random() < .5) + (S.lv > 5 && Math.random() < .35));
     const bag = [...pool].sort(() => Math.random() - .5).slice(0, k);
     for (const c of bag) need.push([c.id, 2 + Math.floor(Math.random() * (k > 1 ? 4 : 6))]);
     if ((S.st.brush || 0) > 0 && Math.random() < .22) need.push(['wool', 1]);
@@ -247,7 +256,7 @@ const Core = {
   meet(S, id) { if (!by(BREEDS, id)) return; if (!S.seen[id]) Core.ev.push({ k: 'meet', id }); S.seen[id] = (S.seen[id] || 0) + 1; },
   rk: (S, id, k) => RANK[k][S.biz[id].rank - 1],
   upCost: (S, id) => S.biz[id].rank >= RANK_MAX ? 0 : by(BIZ, id).cost * UP_COST[S.biz[id].rank],
-  upLv: (S, id) => by(BIZ, id).lv + S.biz[id].rank,
+  upLv: (S, id) => LV(by(BIZ, id).l0 + S.biz[id].rank),
   upgrade(S, id) {
     const b = S.biz[id], c = b && Core.upCost(S, id); if (!c || S.coin < c || S.lv < Core.upLv(S, id)) return false; S.coin -= c; b.rank++; Core.count(S, 'up');
     if (id === 'stall') while (b.slots.length < Core.rk(S, id, 'slots')) b.slots.push(null);

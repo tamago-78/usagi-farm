@@ -538,7 +538,7 @@ function loop(t) { let dt = (t - last) / 1000 || 0; last = t; if (dt > 1) { Core
 
 /* ---- トップ画面：続きから・最初から ---- */
 const OLD_KEY = KEY + '-old', readOld = () => { try { return JSON.parse(localStorage.getItem(OLD_KEY)); } catch { return null; } };
-const farmS = r => `Lv${r.lv || 1}・${short(Math.floor(r.coin || 0))}コイン`;
+const farmS = r => `Lv${nowLv(r)}・${short(Math.floor(r.coin || 0))}コイン`;
 function title() {
   const good = r => r?.v === 1 ? r : null, raw = good(read()), old = good(readOld()), top = $('top'), cv = $('topC'), rest = [...document.body.children].filter(e => e !== top && e.tagName !== 'SCRIPT'); let on = true;
   const draw = t => { if (!on) return; const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); titleArt(c, w, h, calm ? 1.3 : t / 1000); if (night.matches) { c.fillStyle = '#1a143838'; c.fillRect(0, 0, w, h); } requestAnimationFrame(draw); };

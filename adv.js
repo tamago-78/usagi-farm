@@ -55,7 +55,7 @@ Object.assign(Core, {
   brisk: S => 1 + Core.pop(S) * .01 + Core.sk(S, 'call') * .02,
   far: S => 1 + Core.vl(S, 'station') * .08 + Core.sk(S, 'sale') * .01,
   buildCost: (S, id) => { const k = Core.vl(S, id); return k >= BUILD_MAX ? 0 : by(BUILDS, id).cost * BUILD_COST[k]; },
-  buildLv: (S, id) => by(BUILDS, id).lv + Core.vl(S, id) * 2,
+  buildLv: (S, id) => LV(by(BUILDS, id).l0 + Core.vl(S, id) * 2),
   canBuild: (S, id) => { const c = Core.buildCost(S, id); return !!c && S.coin >= c && S.lv >= Core.buildLv(S, id); },
   build(S, id) { if (!Core.canBuild(S, id)) return false; S.coin -= Core.buildCost(S, id); S.vil[id] = Core.vl(S, id) + 1; Core.count(S, 'build'); Core.count(S, 'b_' + id); Core.fillOrders(S); return true; },
   fillOrders(S) { while (S.orders.length < 3 + (Core.vl(S, 'road') + 1 >> 1)) S.orders.push(Core.order(S)); },

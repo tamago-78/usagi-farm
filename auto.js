@@ -11,11 +11,12 @@ const AUTOS = [
   { id: 'cart', ic: 'cart', name: '自動配達カート', lv: 10, cost: [12000, 45000, 150000], d: '「おとどけ」の注文を自動で届け、お店の仕事も手伝う。', e: n => ['', '注文を届ける＋直売所に並べる', '注文・直売所＋料理を作って出す', '注文・直売所・料理＋提携先とオンラインにも出荷する'][n] },
   { id: 'watch', ic: 'store', name: '留守番小屋', lv: 8, cost: [8000, 40000, 160000], d: '画面を閉じているあいだに、機械とうさぎが働く時間の上限をのばす。', e: n => `最大${awayT(n)}ぶん働く` },
 ];
+stretch(BUILDS, AREAS, AUTOS, DISHES.filter(d => d.rare));
 Object.assign(Core, {
   al: (S, id) => S.auto[id] || 0,
   aRun: (S, id) => S.autoOff[id] ? 0 : Core.al(S, id),
   autoCost: (S, id) => by(AUTOS, id).cost[Core.al(S, id)] || 0,
-  autoLv: (S, id) => by(AUTOS, id).lv + [0, 3, 6, 8, 10, 12][Core.al(S, id)],
+  autoLv: (S, id) => LV(by(AUTOS, id).l0 + [0, 3, 6, 8, 10, 12][Core.al(S, id)]),
   canAuto: (S, id) => { const c = Core.autoCost(S, id); return !!c && S.coin >= c && S.lv >= Core.autoLv(S, id); },
   buyAuto(S, id) { if (!Core.canAuto(S, id)) return false; S.coin -= Core.autoCost(S, id); S.auto[id] = Core.al(S, id) + 1; delete S.autoOff[id]; return true; },
   // 種まき機が動いているときは、選んだ決め方で種を選ぶ
@@ -72,7 +73,7 @@ Object.assign(Core, {
 }
 
 /* 農場の技：レベルが1上がるごとに1ポイントもらい、好きな技を育てる */
-const SKILL_MAX = 15;
+const SKILL_MAX = 20;
 const SKILLS = [
   { id: 'grow', ic: 'farm', name: '育てる技', e: n => `作物が育つ速さ +${n * 2}%` },
   { id: 'ripe', ic: 'berry', name: '実りの技', e: n => `収穫が2倍になる確率 ${7 + n}%` },
@@ -94,10 +95,10 @@ Object.assign(Core, {
   road(S) {
     const m = {}, put = (lv, ic, n) => { if (lv > S.lv) (m[lv] ||= []).push({ ic, n }); };
     for (const c of CROPS) put(c.lv, c.id, c.name); for (const d of DISHES) if (!d.rare) put(d.lv, d.id, d.name); for (const b of BUNS) put(b.lv, 'bun:' + b.id, b.name + 'を迎える'); for (const d of DECOS) put(d.lv, 'deco:' + d.id, d.name);
-    for (const b of BIZ) { const o = S.biz[b.id]; if (!o) put(b.lv, 'shop:' + b.id, b.name); else for (let r = o.rank; r < RANK_MAX; r++) put(b.lv + r, 'shop:' + b.id, `${b.short}を${r + 1}段階に`); }
+    for (const b of BIZ) { const o = S.biz[b.id]; if (!o) put(b.lv, 'shop:' + b.id, b.name); else for (let r = o.rank; r < RANK_MAX; r++) put(LV(b.l0 + r), 'shop:' + b.id, `${b.short}を${r + 1}段階に`); }
     for (const p of PARTNERS) put(p.lv, 'breed:' + p.breed, p.name); for (const a of AREAS) put(a.lv, 'map', '探検：' + a.name);
-    for (const b of BUILDS) for (let r = Core.vl(S, b.id); r < 5; r++) put(b.lv + r * 2, 'vil:' + b.id, r ? `${b.name} ${r + 1}段階` : b.name);
-    for (const a of AUTOS) for (let r = Core.al(S, a.id); r < a.cost.length; r++) put(a.lv + [0, 3, 6, 8, 10, 12][r], a.ic, r ? `${a.name} ${r + 1}段階` : a.name);
+    for (const b of BUILDS) for (let r = Core.vl(S, b.id); r < 5; r++) put(LV(b.l0 + r * 2), 'vil:' + b.id, r ? `${b.name} ${r + 1}段階` : b.name);
+    for (const a of AUTOS) for (let r = Core.al(S, a.id); r < a.cost.length; r++) put(LV(a.l0 + [0, 3, 6, 8, 10, 12][r]), a.ic, r ? `${a.name} ${r + 1}段階` : a.name);
     return Object.entries(m).map(([lv, a]) => ({ lv: +lv, a })).sort((a, b) => a.lv - b.lv);
   },
 });
