@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>うさファーム</title>
-<meta name="claude:search" content="うさぎの農場ゲーム（牧場・畑づくり・お店経営・村づくり・探検のシミュレーション）。チモシーなどの牧草、野菜、果物を21種類育て、うさぎ30品種のお客さんに届ける。商店街では直売所、料理屋さん、提携、オンライン販売を開いて拡張する。稼いだお金で村に施設を建て、装備を買う・作る・強化する。仲間のうさぎと未開拓の地へ出かけ、珍しい種と端材を持ち帰る。ごはんをあげたうさぎが畑を手伝う。スプリンクラーや自動収穫機で農場を自動化できる。ミント、ピンク、クリーム色のパステルカラーの絵柄と、オルゴール風の音楽。">
+<meta name="claude:search" content="うさぎの農場ゲーム（牧場・畑づくり・お店経営・村づくり・探検のシミュレーション）。チモシーなどの牧草、野菜、果物を29種類育て、うさぎ30品種のお客さんに届ける。商店街では直売所、料理屋さん、提携、オンライン販売を開いて拡張する。稼いだお金で村に施設を建て、装備を買う・作る・強化する。仲間のうさぎと未開拓の地へ出かけ、珍しい種と端材を持ち帰る。ごはんをあげたうさぎが畑を手伝う。スプリンクラーや自動収穫機で農場を自動化できる。ミント、ピンク、クリーム色のパステルカラーの絵柄と、オルゴール風の音楽。">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#a8dff0">
 <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#7fa9bd">
@@ -16,7 +16,7 @@
 <h1 class="vh">うさファーム</h1>
 <canvas id="cv" tabindex="0" role="application" aria-label="農場。矢印キーで畑を選び、エンターキーで種まき・水やり・収穫をする。"></canvas>
 <header>
-  <div id="lv" aria-label="レベル"><b id="lvN"></b><span><i id="lvB"></i></span></div>
+  <button id="lv" aria-label="レベル" data-open="lvl"><b id="lvN"></b><span><i id="lvB"></i></span><em id="n-lv"></em></button>
   <div id="coin"><img id="coinI" alt="コイン"><b id="coinN"></b></div>
   <button id="bSnd" class="ic" aria-label="音"></button>
   <button id="bHelp" class="ic" aria-label="遊び方" data-open="help">？</button>
@@ -30,6 +30,11 @@
   <nav id="nav"></nav>
 </footer>
 <dialog id="sheet" aria-labelledby="shT"><header><button id="shP" class="ic" aria-label="前の画面に戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="shT"></h2><span id="shC"></span><button id="shX" class="ic" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></header><div id="shB"></div></dialog>
+<main id="top" hidden>
+  <canvas id="topC" aria-hidden="true"></canvas>
+  <p id="topT" aria-hidden="true"></p>
+  <div id="topB"></div>
+</main>
 <script src="core.js"></script>
 <script src="adv.js"></script>
 <script src="auto.js"></script>

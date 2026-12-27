@@ -18,6 +18,9 @@ const HAY = {
   orchard: { b: '#74c2a2', d: '#4fa383', h: '#a8c9b0', t: 'clump', r: '#a78ce0' },
   bermuda: { b: '#c4dc84', d: '#a1bf60', h: '#9a8bb0', t: 'finger', r: '#5fae5c' },
   alfalfa: { b: '#69b96d', d: '#469653', h: '#a98be0', t: 'flower', r: '#ffd35e' },
+  barley: { b: '#7ed36a', d: '#57b04c', h: '#d8e87c', t: 'spike', r: '#ffb27f' },
+  klein: { b: '#8fd0a8', d: '#62ab84', h: '#d9a0b8', t: 'oat', r: '#ef7f9f' },
+  gold: { b: '#f2cf62', d: '#d9a93e', h: '#fff0a8', t: 'cat', r: '#f0668f' },
 };
 // 穂を (0,0) から上向きに描く。k＝大きさ
 function ear(c, o, k) {
@@ -68,6 +71,11 @@ const ICON = {
   blueberry(c) { leaf(c, 50, 34, 32, -1.1, G2, .42); leaf(c, 50, 34, 32, 1.1, G1, .42); for (const [x, y, q] of [[32, 48, 21], [68, 48, 21], [50, 70, 23]]) { c.fillStyle = lg(c, x - q, y - q, x + q, y + q, '#8fa4ee', '#4a5bb5'); ell(c, x, y, q, q); c.fillStyle = '#3a478f'; for (let i = 0; i < 5; i++) leaf(c, x, y - 4, 9, i / 5 * TAU, '#3a478f', .4); c.fillStyle = '#ffffff60'; ell(c, x - q * .5, y - q * .3, 3.500, 5, .5); } },
   banana(c) { for (const [d, k, e] of [[14, '#efb53a', 0], [0, '#ffd85e', 1]]) { c.save(); c.translate(-d * .3, d); c.fillStyle = k; poly(c, c => { c.moveTo(70, 12); c.bezierCurveTo(78, 44, 62, 70, 18, 72); c.quadraticCurveTo(8, 72, 12, 62); c.bezierCurveTo(40, 58, 54, 42, 58, 14); }); if (e) stroke(c, '#fff0a8', 4, c => { c.moveTo(63, 28); c.bezierCurveTo(62, 46, 46, 60, 26, 65); }); c.fillStyle = '#8d6b3c'; ell(c, 13, 67, 4, 5); c.restore(); } c.fillStyle = '#8d6b3c'; c.beginPath(); c.roundRect(56, 5, 15, 13, 4); c.fill(); },
   papaya(c) { c.save(); c.translate(50, 54); c.rotate(.6); c.fillStyle = lg(c, -28, 0, 28, 0, '#f6c24f', '#8dbf62'); ell(c, 0, 0, 29, 43); c.fillStyle = '#ff9f5c'; ell(c, 0, 1, 23, 36); c.fillStyle = '#ffbf85'; ell(c, 0, 2, 13, 24); c.fillStyle = '#4b3f4a'; for (const [x, y] of [[0, -15], [-5, -7], [5, -5], [-2, 3], [5, 7], [-5, 11], [1, 17]]) ell(c, x, y, 3, 3.8); c.restore(); },
+  rucola(c) { for (const [a, n, k] of [[-.6, 60, G2], [.6, 60, G2], [-.24, 72, G1], [.28, 74, '#83cd83']]) { c.save(); c.translate(50, 94); c.rotate(a); c.fillStyle = k; for (const [y, w] of [[.38, 8], [.56, 11], [.74, 13]]) for (const q of [-1, 1]) ell(c, q * w * .6, -n * y, w * .72, w * .5, q * -.5); ell(c, 0, -n * .9, 14, 13); c.beginPath(); c.roundRect(-4, -n * .9, 8, n * .6, 4); c.fill(); stroke(c, '#dff3c4', 2.6, c => { c.moveTo(0, 0); c.lineTo(0, -n * .95); }); c.restore(); } c.fillStyle = '#ffb27f'; c.beginPath(); c.roundRect(39, 80, 22, 7, 3); c.fill(); },
+  basil(c) { stroke(c, '#7fbf77', 5, c => { c.moveTo(50, 95); c.lineTo(50, 34); }); for (const [y, n, a] of [[82, 40, 1.15], [62, 36, 1.05], [44, 28, .85]]) for (const q of [-1, 1]) { leaf(c, 50, y, n, q * a, q < 0 ? G2 : G1, .62); stroke(c, '#c6eab0', 1.8, c => { c.moveTo(50, y); c.lineTo(50 + q * Math.sin(a) * n * .75, y - Math.cos(a) * n * .75); }); } leaf(c, 50, 36, 26, 0, '#8bd08a', .62); c.fillStyle = '#fff'; for (const [x, y] of [[46, 12], [54, 10], [50, 18]]) ell(c, x, y, 3.4, 3.4); },
+  pear(c) { c.fillStyle = lg(c, 22, 20, 78, 94, '#f0e08a', '#cdb14e'); ell(c, 50, 58, 36, 34); c.fillStyle = '#ffffff70'; ell(c, 31, 48, 6, 11, .4); c.fillStyle = '#a98a3a90'; for (const [x, y] of [[44, 44], [60, 40], [70, 58], [54, 60], [40, 70], [62, 76], [28, 64]]) ell(c, x, y, 1.6, 1.6); stroke(c, '#9a6a48', 4.5, c => { c.moveTo(50, 30); c.quadraticCurveTo(49, 18, 55, 9); }); leaf(c, 52, 22, 26, 1.2, G1, .42); },
+  melon(c) { c.fillStyle = lg(c, 20, 24, 80, 94, '#c4e6a0', '#86bf78'); ell(c, 50, 58, 37, 35); c.save(); c.beginPath(); c.ellipse(50, 58, 37, 35, 0, 0, TAU); c.clip(); stroke(c, '#eef8d8', 2.4, c => { for (const x of [-26, -10, 8, 26]) { c.moveTo(50, 22); c.quadraticCurveTo(50 + x * 1.7, 58, 50 + x * .5, 96); } for (const y of [40, 56, 72]) { c.moveTo(10, y + 4); c.quadraticCurveTo(50, y - 8, 90, y + 4); } }); c.restore(); stroke(c, '#6fa35f', 5, c => { c.moveTo(50, 25); c.lineTo(50, 13); c.moveTo(38, 11); c.quadraticCurveTo(50, 15, 63, 9); }); },
+  mango(c) { c.save(); c.translate(50, 56); c.rotate(-.45); c.fillStyle = lg(c, -36, -20, 36, 24, '#ffd35e', '#ff9f4c', '#ec6a5a'); poly(c, c => { c.moveTo(-34, 4); c.bezierCurveTo(-34, -28, 8, -36, 28, -20); c.bezierCurveTo(46, -4, 36, 28, 6, 30); c.bezierCurveTo(-18, 32, -34, 24, -34, 4); }); c.fillStyle = '#ffffff70'; ell(c, -12, -12, 11, 5, -.4); c.restore(); stroke(c, '#9a6a48', 4.5, c => { c.moveTo(66, 28); c.lineTo(71, 17); }); leaf(c, 70, 20, 28, -1.25, G1, .36); },
   cabbage(c) {
     c.fillStyle = '#7cc47a'; ell(c, 27, 58, 22, 28, -.35); ell(c, 73, 58, 22, 28, .35); c.fillStyle = '#93d488'; ell(c, 50, 70, 36, 24);
     c.fillStyle = lg(c, 30, 24, 70, 86, '#e4f8c4', '#a9dc92'); ell(c, 50, 54, 31, 31);
@@ -89,7 +97,10 @@ function plantArt(c, id, st) {
   if (st === 0) { leaf(c, 0, 0, 9, -.8, l1, .42); leaf(c, 0, 0, 9, .8, l1, .42); return; }
   if (st === 1) { leaf(c, 0, 0, 13, -.9, l2, .34); leaf(c, 0, 0, 13, .9, l2, .34); leaf(c, 0, 0, 15, 0, l1, .34); return; }
   const r = st === 3, k = (x, y, s, i) => { c.save(); c.translate(x, y); c.scale(s, s); c.translate(-50, -50); ICON[i](c); c.restore(); };
-  if (id === 'carrot' || moon) { if (r) { c.fillStyle = moon ? '#f2cf62' : '#f4803a'; ell(c, 0, -3, 8, 7); c.fillStyle = moon ? '#fff0a8' : '#ffa45c'; ell(c, -2, -5, 4.5, 3); } const y = r ? -7 : 0; for (const [a, n, q] of [[-.75, 17, l2], [.75, 17, l2], [-.35, 22, l1], [.35, 22, l1], [0, 25, l2]]) leaf(c, 0, y, n, a, q, .22); }
+  if (id === 'pear' || id === 'mango') { stroke(c, '#a5785e', 4, c => { c.moveTo(0, 2); c.lineTo(0, -20); }); c.fillStyle = G2; ell(c, 0, -27, 15, 13); c.fillStyle = '#8bd08a'; ell(c, -3, -31, 10, 8); if (r) for (const [x, y] of [[-8, -23], [8, -25], [0, -34]]) k(x, y, .13, id); }
+  else if (id === 'melon') { for (const a of [-1.3, 1.3, -.7, .7]) leaf(c, 0, 0, 20, a, a % 1 ? G1 : G2, .5); if (r) k(0, -11, .32, id); }
+  else if (id === 'rucola' || id === 'basil') k(0, r ? -16 : -10, r ? .37 : .24, id);
+  else if (id === 'carrot' || moon) { if (r) { c.fillStyle = moon ? '#f2cf62' : '#f4803a'; ell(c, 0, -3, 8, 7); c.fillStyle = moon ? '#fff0a8' : '#ffa45c'; ell(c, -2, -5, 4.5, 3); } const y = r ? -7 : 0; for (const [a, n, q] of [[-.75, 17, l2], [.75, 17, l2], [-.35, 22, l1], [.35, 22, l1], [0, 25, l2]]) leaf(c, 0, y, n, a, q, .22); }
   else if (id === 'berry') { for (const a of [-1.2, 1.2, -.6, .6, 0]) leaf(c, 0, -1, 17, a, a ? G1 : G2, .46); if (r) { k(-8, -5, .15, 'berry'); k(8, -6, .15, 'berry'); k(0, -12, .16, 'berry'); } else { c.fillStyle = '#fff'; for (const [x, y] of [[-7, -9], [7, -11]]) { ell(c, x, y, 3, 3); } c.fillStyle = '#ffd96a'; ell(c, -7, -9, 1.2, 1.2); ell(c, 7, -11, 1.2, 1.2); } }
   else if (id === 'apple' || id === 'papaya') {
     stroke(c, '#a5785e', 4, c => { c.moveTo(0, 2); c.lineTo(0, -20); });
@@ -164,4 +175,25 @@ function house(c) {
   c.fillStyle = '#fff'; ell(c, -14, -56, 5, 6.5); ell(c, 14, -56, 5, 6.5); c.fillStyle = '#6a4a5e'; ell(c, -14, -55, 3.2, 4.4); ell(c, 14, -55, 3.2, 4.4); c.fillStyle = '#fff4f7'; ell(c, 0, -47, 4, 2.8);
   c.fillStyle = '#c98f5f'; c.beginPath(); c.roundRect(-11, -26, 22, 26, [11, 11, 0, 0]); c.fill(); c.fillStyle = '#ffe08a'; ell(c, 6, -11, 1.8, 1.8);
   for (const x of [-27, 27]) { c.fillStyle = '#a8dcf2'; ell(c, x, -20, 7.5, 7.5); stroke(c, '#fff', 2.4, c => { c.arc(x, -20, 7.5, 0, TAU); c.moveTo(x - 7, -20); c.lineTo(x + 7, -20); c.moveTo(x, -27); c.lineTo(x, -13); }); }
+}
+/* トップ画面の絵：w×h の画面いっぱいに描く。t＝秒 */
+function titleArt(c, w, h, t) {
+  const wide = w > h, k = wide ? Math.max(.8, Math.min(1.7, h / 480)) : Math.max(.85, Math.min(1.9, Math.min(w / 380, h / 640))), hz = h * (h <= 480 && wide ? .36 : wide ? .48 : .41), m = w / 2, half = Math.min(m, 330 * k);
+  c.fillStyle = lg(c, 0, 0, 0, hz + 20, '#8fd5ee', '#d3f0ef', '#fff1dc'); c.fillRect(0, 0, w, hz + 40);
+  const sx = m + half * .72, sy = hz * .56, g = c.createRadialGradient(sx, sy, 8, sx, sy, 90 * k); g.addColorStop(0, '#fff6cf'); g.addColorStop(1, '#fff6cf00'); c.fillStyle = g; ell(c, sx, sy, 90 * k, 90 * k); c.fillStyle = '#fff3bd'; ell(c, sx, sy, 24 * k, 24 * k);
+  c.fillStyle = '#ffffffd0'; for (const [x, y, s] of [[.08, .16, 1], [.55, .1, .8], [.86, .62, .9], [.3, .68, .7]]) { const q = s * k, X = (x * (w + 160) + t * 5 * s) % (w + 160) - 80, Y = y * hz; ell(c, X, Y, 26 * q, 11 * q); ell(c, X - 12 * q, Y - 8 * q, 14 * q, 12 * q); ell(c, X + 8 * q, Y - 11 * q, 17 * q, 14 * q); }
+  const hill = (y, a, f, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, y - Math.sin((x - m) / f / k) * a * k - Math.sin((x - m) / f / k * 2.3 + 1) * a * k * .4); c.lineTo(w + 8, h); c.fill(); };
+  hill(hz - 26 * k, 14, 90, '#c9dff0'); hill(hz - 8 * k, 10, 62, '#bfe6cf'); hill(hz + 6 * k, 5, 80, '#a9dca4');
+  const at = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s, s); f(c); c.restore(); };
+  for (let i = 0, n = Math.ceil(w / (46 * k)); i <= n; i++) tree(c, i * 46 * k + (i % 2 ? 9 : -6) * k, hz + (10 + i % 3 * 3) * k, (.62 + i % 3 * .1) * k);
+  // 手前の草地と、家までの道
+  c.fillStyle = lg(c, 0, hz, 0, h, '#b4e2a0', '#8fcf8c'); c.beginPath(); c.moveTo(0, h); c.lineTo(0, hz + 22 * k); c.quadraticCurveTo(m, hz + 2 * k, w, hz + 22 * k); c.lineTo(w, h); c.fill();
+  const hx = m - half * .5, hy = hz + 42 * k; c.fillStyle = '#f0dcb8'; poly(c, c => { c.moveTo(hx - 9 * k, hy); c.lineTo(hx + 9 * k, hy); c.quadraticCurveTo(hx + 20 * k, hy + 60 * k, m + 30 * k, h); c.lineTo(m - 60 * k, h); c.quadraticCurveTo(hx - 20 * k, hy + 60 * k, hx - 9 * k, hy); });
+  at(m + half * .58, hz + 38 * k, 1.35 * k, c => DECO.mill(c, t)); at(hx, hy, 1.05 * k, house); at(m + half * .12, hz + 30 * k, .95 * k, DECO.sakura);
+  c.fillStyle = '#ffffffb0'; for (let i = 0; i < 26; i++) { const x = (Math.sin(i * 91.7) * 4375.85 % 1 + 1) % 1 * w, y = hz + (60 + (Math.sin(i * 47.3) * 9631.4 % 1 + 1) % 1 * 270) * k; ell(c, x, y, 2.2 * k, 1.8 * k); }
+  // 畑と、その前に並ぶうさぎ
+  const fy = hz + 78 * k, fw = Math.min(w - 24, 520 * k), fx = m - fw / 2, ids = ['carrot', 'timothy1', 'berry', 'cabbage', 'orchard', 'moon'], n = wide ? 6 : 5, cw = fw / n;
+  c.fillStyle = '#c99a78'; c.beginPath(); c.roundRect(fx, fy - 8 * k, fw, 34 * k, 14 * k); c.fill(); c.fillStyle = '#a8755a'; c.beginPath(); c.roundRect(fx + 5 * k, fy - 4 * k, fw - 10 * k, 25 * k, 10 * k); c.fill();
+  for (let i = 0; i < n; i++) for (const q of [-.24, .24]) at(fx + (i + .5 + q) * cw, fy + 14 * k, .95 * k, c => { c.rotate(Math.sin(t * 1.6 + i + q) * .05); plantArt(c, ids[i], 3); });
+  [['shiro', -.72, 0], ['nether', -.26, 1], ['holland', .24, 2], ['dutch', .7, 3]].forEach(([id, x, i]) => { const p = (t * .55 + i * .31) % 1, hop = p < .22 ? Math.sin(p / .22 * Math.PI) * 13 : 0; at(m + x * Math.min(half, fw / 2), fy + (62 + i % 2 * 7) * k, 1.45 * k, c => bunArt(c, by(BUNS, id) || by(BREEDS, id), { hop, blink: (t + i * 1.3) % 4 > 3.85, dir: x < 0 ? 1 : -1, job: null })); });
 }

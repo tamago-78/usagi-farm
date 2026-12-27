@@ -52,8 +52,8 @@ Object.assign(Core, {
   /* ---- 村 ---- */
   vl: (S, id) => S.vil?.[id] || 0,
   pop: S => BUILDS.reduce((a, b) => a + Core.vl(S, b.id) * (b.id === 'home' ? 5 : 2), 0),
-  brisk: S => 1 + Core.pop(S) * .01,
-  far: S => 1 + Core.vl(S, 'station') * .08,
+  brisk: S => 1 + Core.pop(S) * .01 + Core.sk(S, 'call') * .02,
+  far: S => 1 + Core.vl(S, 'station') * .08 + Core.sk(S, 'sale') * .01,
   buildCost: (S, id) => { const k = Core.vl(S, id); return k >= BUILD_MAX ? 0 : by(BUILDS, id).cost * BUILD_COST[k]; },
   buildLv: (S, id) => by(BUILDS, id).lv + Core.vl(S, id) * 2,
   canBuild: (S, id) => { const c = Core.buildCost(S, id); return !!c && S.coin >= c && S.lv >= Core.buildLv(S, id); },
@@ -84,8 +84,8 @@ Object.assign(Core, {
   /* ---- 探検 ---- */
   alv: b => { let l = 1, x = b.ax || 0; while (l < 40 && x >= 24 * Math.pow(l, 1.7)) { x -= 24 * Math.pow(l, 1.7); l++; } return l; },
   stat(S, bid) {
-    const b = S.buns.find(b => b.id === bid), l = Core.alv(b), job = by(BUNS, bid).job, G = s => Core.worn(S, bid, s), E = ['w', 'a', 'c'].map(G).filter(Boolean).map(Core.geff), v = k => E.reduce((a, e) => a + (e[k] || 0), 0), coat = G('a') ? Core.gval(G('a')) * 2 : 0, tr = ['w', 'a', 'c'].map(s => G(s)?.t);
-    return { l, job, atk: Math.round((8 + l * 2 + v('atk')) * (job === 'harvest' ? 1.25 : 1)), def: Math.max(0, l + v('def')), hp: Math.round((36 + l * 7 + Core.hearts(b) * 5 + v('hp') + coat) * (1 + Core.vl(S, 'inn') * .06)), tr, w: G('w'), a: G('a'), c: G('c') };
+    const b = S.buns.find(b => b.id === bid), l = Core.alv(b), job = by(BUNS, bid).job, G = s => Core.worn(S, bid, s), E = ['w', 'a', 'c'].map(G).filter(Boolean).map(Core.geff), v = k => E.reduce((a, e) => a + (e[k] || 0), 0), sk = 1 + Core.sk(S, 'hero') * .02, coat = G('a') ? Core.gval(G('a')) * 2 : 0, tr = ['w', 'a', 'c'].map(s => G(s)?.t);
+    return { l, job, atk: Math.round((8 + l * 2 + v('atk')) * (job === 'harvest' ? 1.25 : 1) * sk), def: Math.max(0, Math.round((l + v('def')) * sk)), hp: Math.round((36 + l * 7 + Core.hearts(b) * 5 + v('hp') + coat) * (1 + Core.vl(S, 'inn') * .06) * sk), tr, w: G('w'), a: G('a'), c: G('c') };
   },
   power: (S, ids) => ids.reduce((a, id) => { const s = Core.stat(S, id); return a + s.atk * 2 + s.def * 3 + s.hp * .4; }, 0) | 0,
   // 目安：その段の装備を着けた3匹
