@@ -1,7 +1,7 @@
 /* うさファーム：画面と操作 */
 {
 const $ = i => document.getElementById(i), R = Math.random, KEY = 'usa-farm-1';
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, night = matchMedia('(prefers-color-scheme:dark)');
 let S, L, bg, rt = new Map(), fx = [], rain = 0, rainNext = 90, bow = 0, T = 0, cur = -1, sheet = null, plantC = new Map(), view = 'farm', cat = 'veg', bgs = {}, folk = [], scene = null, evq = [], evT = 0, sayS = '', bag = {};
 const home = b => !S.trip?.who.some(w => w.id === b.id);
 calmT = calm;
@@ -353,7 +353,7 @@ document.addEventListener('click', e => { const v = e.target.closest('[data-view
 $('shX').onclick = () => { sheet = null; draw2(); }; $('sheet').onclose = () => { if (!$('sheet').open) sheet = null; }; $('sheet').onclick = e => { if (e.target === $('sheet')) { sheet = null; draw2(); } };
 $('quest').onclick = () => { const r = Core.claim(S); if (r) { SFX.coin(); note(`ごほうび +${fmt(r)}コイン`); if (S.q === QUESTS.length) note('すべての目標を達成した。りっぱな農場になった！', 1); hud(); save(); return; } const q = QUESTS[S.q]; if (!q || !canGo(q.k)) return; const [v, p, a] = qgo(q.k); if (a === 'rare' && S.know && Object.keys(S.know).length) cat = 'rare'; if (v) setView(v); if (p) go(p, a); };
 const sndB = () => {
-  const m = S.snd ? S.mus ? 0 : 1 : 2, p = '#5d4256', st = `fill="none" stroke="${p}" stroke-width="2.200" stroke-linecap="round"`;
+  const m = S.snd ? S.mus ? 0 : 1 : 2, p = 'currentColor', st = `fill="none" stroke="${p}" stroke-width="2.200" stroke-linecap="round"`;
   $('bSnd').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">` + (m === 0 ? `<path d="M9 18V6l11-2.500V15.500" ${st} stroke-linejoin="round"/><ellipse cx="6.500" cy="18" rx="3.500" ry="2.800" fill="${p}"/><ellipse cx="17.500" cy="15.500" rx="3.500" ry="2.800" fill="${p}"/>` : `<path d="M3 9v6h4l6 5V4L7 9z" fill="${p}"/><path d="${m === 1 ? 'M16 8.500q3 3.500 0 7M18.500 6q5 6 0 12' : 'M16.500 9.500l5 5M21.500 9.500l-5 5'}" ${st}/>`) + '</svg>';
   $('bSnd').setAttribute('aria-label', '音：' + ['音楽と効果音', '効果音だけ', '音なし'][m]); return m;
 };
@@ -419,6 +419,7 @@ function frame(c) {
 }
 function over(c) {
   for (const p of fx) { const k = 1 - p.t / p.life; c.globalAlpha = Math.min(1, k * 2.5); if (p.k === 'd') { c.fillStyle = p.col; ell(c, p.x, p.y, p.r || 2.4, p.r || 3); } if (p.k === 'i') { c.save(); c.translate(p.x - 13, p.y - 13); c.scale(.26, .26); ICON[p.id](c); c.restore(); } if (p.k === 't') { c.font = '400 17px "Mochiy Pop One",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#fffaf5'; c.strokeText(p.s, p.x, p.y); c.fillStyle = p.col; c.fillText(p.s, p.x, p.y); } if (p.k === 'h') { c.fillStyle = '#f0668f'; poly(c, c => { const { x, y } = p; c.moveTo(x, y + 6); c.bezierCurveTo(x - 11, y - 2, x - 5, y - 9, x, y - 3); c.bezierCurveTo(x + 5, y - 9, x + 11, y - 2, x, y + 6); }); } if (p.k === 's') { c.fillStyle = '#fff3a8'; for (const a of [0, Math.PI / 2]) ell(c, p.x, p.y, 1.6, 6 * k + 2, a); } c.globalAlpha = 1; }
+  if (night.matches) { c.setTransform(L.d, 0, 0, L.d, 0, 0); c.fillStyle = '#1a14382a'; c.fillRect(0, 0, L.w, L.h); }
   if (rain > 0) { c.setTransform(L.d, 0, 0, L.d, 0, 0); c.fillStyle = '#5f8fb51f'; c.fillRect(0, 0, L.w, L.h); if (!calm) stroke(c, '#ffffffa0', 1.6, c => { for (let i = 0; i < 70; i++) { const x = (i * 97.3 + T * 40) % L.w, y = (i * 53.7 + T * 620) % L.h; c.moveTo(x, y); c.lineTo(x - 2, y + 13); } }); }
 }
 /* ---- 商店街 ---- */
