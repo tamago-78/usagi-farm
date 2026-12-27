@@ -24,12 +24,16 @@ const BUILDS = [
   { id: 'road', name: '街道', lv: 6, cost: 4000, d: '遠くからも注文が届き、報酬が上がる。', e: k => `注文 ${3 + (k + 1 >> 1)}件・報酬 +${k * 5}%` },
   { id: 'station', name: '馬車の駅', lv: 7, cost: 8000, d: '販売先が広がり、商店街のすべてのお店で高く売れる。', e: k => `販売先：${DEST[k]}・値段 +${k * 8}%` },
 ];
-/* 装備：武器w・防具a・お守りc × 5段 */
-const SLOT = { w: '武器', a: '防具', c: 'お守り' }, GEAR_COST = [400, 2000, 9000, 35000, 120000], PLUS_MAX = 10;
-const GEARS = [
-  ['w', '木の枝の剣', '石のくわ', '鉄のにんじん剣', '氷の槍', '星のつるぎ'], ['a', '布のマント', '木の胸当て', '鉄のよろい', 'もふ毛のコート', '星のよろい'], ['c', '四つ葉のお守り', '木の実の首かざり', '鉄の鈴', '雪の指輪', '月のペンダント'],
-].flatMap(([s, ...n]) => n.map((name, i) => ({ id: s + (i + 1), s, t: i + 1, name, cost: Math.round(GEAR_COST[i] * { w: 1, a: .9, c: .7 }[s]) })));
+/* 装備：武器w・防具a・お守りc × 5段 × 3系統（標準・重い・軽い）＝45種類 */
+const SLOT = { w: '武器', a: '防具', c: 'お守り' }, GEAR_COST = [400, 2000, 9000, 35000, 120000], PLUS_MAX = 10, GMAIN = { w: 'atk', a: 'def', c: 'hp' };
 const GSTAT = { w: [6, 13, 24, 40, 64], a: [3, 7, 13, 21, 32], c: [12, 28, 55, 95, 150] };
+// 系統：[番号の後ろの文字, 値段の倍率, 攻撃・守り・体力の配分（同じ段の標準に対する割合）, 名前]
+const GKIND = {
+  w: [['', 1, { atk: 1 }, '木の枝の剣', '石のくわ', '鉄のにんじん剣', '氷の槍', '星のつるぎ'], ['h', 1.2, { atk: 1.25, def: -.2 }, 'どんぐりの木づち', '石のおの', '鉄の大づち', '氷の大おの', '星の大がま'], ['m', 1.1, { atk: .8, hp: .35 }, '小枝のつえ', '木の実のつえ', '鈴のつえ', '雪の結晶のつえ', '月のつえ']],
+  a: [['', .9, { def: 1 }, '布のマント', '木の胸当て', '鉄のよろい', 'もふ毛のコート', '星のよろい'], ['h', 1.1, { def: 1.25, atk: -.12 }, '切り株のよろい', '石のよろい', '鋼の大よろい', '氷のよろい', '隕石のよろい'], ['m', 1, { def: .7, atk: .25 }, '葉っぱのケープ', '革のベスト', '旅人のコート', 'オーロラのローブ', '流れ星のローブ']],
+  c: [['', .7, { hp: 1 }, '四つ葉のお守り', '木の実の首かざり', '鉄の鈴', '雪の指輪', '月のペンダント'], ['h', .8, { hp: .5, def: .3 }, 'どんぐりのお守り', '丸石のお守り', '鉄の盾バッジ', '雪だるまのお守り', '星の盾バッジ'], ['m', .8, { hp: .5, atk: .22 }, 'にんじんのお守り', '石の牙かざり', '赤いリボン', '氷の耳かざり', '太陽のブローチ']],
+};
+const GEARS = Object.entries(GKIND).flatMap(([s, ks]) => ks.flatMap(([k, m, mix, ...n]) => n.map((name, i) => ({ id: s + (i + 1) + k, s, k, t: i + 1, name, cost: Math.round(GEAR_COST[i] * m / 10) * 10, b: Object.fromEntries(Object.entries(mix).map(([e, r]) => { const v = GSTAT[{ atk: 'w', def: 'a', hp: 'c' }[e]][i] * r; return [e, Math.sign(v) * Math.max(1, Math.round(Math.abs(v)))]; })) }))));
 const TRAITS = { luck: '幸運：拾える物が増える', crit: '必中：会心の一撃が出やすい', heal: '元気：毎回少し回復する', hard: '頑丈：受けるダメージが減る' };
 const MATS = [['m1', '木の端材'], ['m2', '石のかけら'], ['m3', '鉄くず'], ['m4', '氷の結晶'], ['m5', '星のかけら']].map(([id, name], i) => ({ id, name, sell: [8, 30, 110, 350, 1000][i] }));
 const ROLE = { water: '手当て役：毎回、いちばん弱った仲間を回復する', harvest: '攻撃役：攻撃の力が25%高い', plant: '採集役：拾える端材と種が増える' };
@@ -57,7 +61,10 @@ Object.assign(Core, {
   fillOrders(S) { while (S.orders.length < 3 + (Core.vl(S, 'road') + 1 >> 1)) S.orders.push(Core.order(S)); },
   /* ---- 装備 ---- */
   gdef: g => by(GEARS, g.g),
-  gval: g => { const d = Core.gdef(g); return Math.round(GSTAT[d.s][d.t - 1] * (1 + g.p * .12)); },
+  // 強化で伸びるのは上がる力だけ。下がる分は変わらない
+  geff: g => { const o = {}, b = Core.gdef(g).b; for (const k in b) o[k] = b[k] > 0 ? Math.round(b[k] * (1 + g.p * .12)) : b[k]; return o; },
+  gval: g => Core.geff(g)[GMAIN[Core.gdef(g).s]],
+  gscore: g => { const e = Core.geff(g), a = Core.gdef(g).s === 'a' ? .8 : 0; return (e.atk || 0) * 2 + (e.def || 0) * (3 + a) + (e.hp || 0) * .4; },
   worn: (S, bid, s) => S.gear.find(g => g.on === bid && Core.gdef(g).s === s),
   addGear(S, id, t = null) { const g = { u: S.gid++, g: id, p: 0, t, on: null }; S.gear.push(g); return g; },
   tierCan: (S, t) => t <= Core.vl(S, 'gear'),
@@ -73,12 +80,12 @@ Object.assign(Core, {
   equip(S, bid, u) { const g = S.gear.find(g => g.u === u); if (!g || S.trip) return false; const o = Core.worn(S, bid, Core.gdef(g).s); if (o) o.on = null; g.on = bid; return true; },
   strip(S, u) { const g = S.gear.find(g => g.u === u); if (g && !S.trip) g.on = null; },
   // いちばん強い装備を、連れていく順に配る
-  best(S, ids) { if (S.trip) return; for (const g of S.gear) if (ids.includes(g.on)) g.on = null; for (const s of 'wac') { const a = S.gear.filter(g => !g.on && Core.gdef(g).s === s).sort((x, y) => Core.gval(y) - Core.gval(x)); ids.forEach((id, i) => { if (a[i]) a[i].on = id; }); } },
+  best(S, ids) { if (S.trip) return; for (const g of S.gear) if (ids.includes(g.on)) g.on = null; for (const s of 'wac') { const a = S.gear.filter(g => !g.on && Core.gdef(g).s === s).sort((x, y) => Core.gscore(y) - Core.gscore(x)); ids.forEach((id, i) => { if (a[i]) a[i].on = id; }); } },
   /* ---- 探検 ---- */
   alv: b => { let l = 1, x = b.ax || 0; while (l < 40 && x >= 24 * Math.pow(l, 1.7)) { x -= 24 * Math.pow(l, 1.7); l++; } return l; },
   stat(S, bid) {
-    const b = S.buns.find(b => b.id === bid), l = Core.alv(b), job = by(BUNS, bid).job, G = s => Core.worn(S, bid, s), v = s => { const g = G(s); return g ? Core.gval(g) : 0; }, tr = ['w', 'a', 'c'].map(s => G(s)?.t);
-    return { l, job, atk: Math.round((8 + l * 2 + v('w')) * (job === 'harvest' ? 1.25 : 1)), def: l + v('a'), hp: Math.round((36 + l * 7 + Core.hearts(b) * 5 + v('c') + v('a') * 2) * (1 + Core.vl(S, 'inn') * .06)), tr, w: G('w'), a: G('a'), c: G('c') };
+    const b = S.buns.find(b => b.id === bid), l = Core.alv(b), job = by(BUNS, bid).job, G = s => Core.worn(S, bid, s), E = ['w', 'a', 'c'].map(G).filter(Boolean).map(Core.geff), v = k => E.reduce((a, e) => a + (e[k] || 0), 0), coat = G('a') ? Core.gval(G('a')) * 2 : 0, tr = ['w', 'a', 'c'].map(s => G(s)?.t);
+    return { l, job, atk: Math.round((8 + l * 2 + v('atk')) * (job === 'harvest' ? 1.25 : 1)), def: Math.max(0, l + v('def')), hp: Math.round((36 + l * 7 + Core.hearts(b) * 5 + v('hp') + coat) * (1 + Core.vl(S, 'inn') * .06)), tr, w: G('w'), a: G('a'), c: G('c') };
   },
   power: (S, ids) => ids.reduce((a, id) => { const s = Core.stat(S, id); return a + s.atk * 2 + s.def * 3 + s.hp * .4; }, 0) | 0,
   // 目安：その段の装備を着けた3匹
@@ -98,7 +105,7 @@ Object.assign(Core, {
     const T = S.trip, t = T.a + 1, L = T.loot, out = [], st = Core.alive(T).map(w => Core.stat(S, w.id)), luck = 1 + st.filter(s => s.job === 'plant').length * .3 + st.filter(s => s.tr.includes('luck')).length * .25;
     if (mats) { const id = 'm' + (t > 1 && Math.random() < .25 ? t - 1 : t), n = Math.max(1, Math.round(mats * luck)); Core.gain1(L.mats, id, n); out.push([id, n]); }
     if (Math.random() < seeds * luck) { const id = pickOne(AREAS[T.a].seeds), n = seeds >= 1 ? Math.round(seeds) : 1 + (Math.random() < .3); Core.gain1(L.seeds, id, n); out.push([id, n]); }
-    if (Math.random() < gear) { const g = { g: pickOne(['w', 'a', 'c']) + Math.min(5, t + (Math.random() < up)), t: Math.random() < .6 ? pickOne(Object.keys(TRAITS)) : null }; L.gear.push(g); out.push(['gear', g]); }
+    if (Math.random() < gear) { const gt = Math.min(5, t + (Math.random() < up)), g = { g: pickOne(GEARS.filter(d => d.t === gt)).id, t: Math.random() < .6 ? pickOne(Object.keys(TRAITS)) : null }; L.gear.push(g); out.push(['gear', g]); }
     if (coin) { const n = Math.round(coin * AREAS[T.a].cost * (.8 + Math.random() * .5)); L.coin += n; out.push(['coin', n]); }
     return out;
   },

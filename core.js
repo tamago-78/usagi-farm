@@ -47,9 +47,10 @@ const PARTNERS = [
   { id: 'p3', breed: 'rex', name: 'レッキスの果物パーラー', lv: 11, cost: 25000, want: ['apple', 'blueberry', 'banana', 'papaya'] },
 ];
 // お店の拡張：段階1〜5。UP_COSTは開店費用の何倍か
-const RANK_MAX = 5, UP_COST = [0, 1.5, 4, 10, 25];
-const RANK = { slots: [3, 4, 5, 6, 6], cap: [20, 30, 40, 60, 100], sec: [8, 7, 6, 5, 4], pots: [2, 3, 4, 5, 6], cook: [1, .95, .9, .85, .8], wait: [120, 105, 90, 75, 60], bonus: [0, .05, .1, .15, .2], ships: [3, 4, 5, 6, 8], send: [180, 160, 140, 120, 100] };
-const MENU_SEC = 10, MENU_UP = 1.6, MENU_MAX = 20, STALL_UP = 1.3, BOX = 10, STARS = [0, 3, 8, 16, 30];
+const FILL = [0, 20, 14, 9, 5, 4, 3, 2]; // 店番のうさぎが、自分で並べる・料理を出す間隔（秒）。拡張1回目から
+const RANK_MAX = 8, UP_COST = [0, 1.5, 4, 10, 25, 50, 100, 200];
+const RANK = { slots: [3, 4, 5, 6, 6, 6, 6, 6], cap: [20, 30, 40, 60, 100, 150, 220, 300], sec: [8, 7, 6, 5, 4, 3.2, 2.5, 2], pots: [2, 3, 4, 5, 6, 7, 8, 9], cook: [1, .95, .9, .85, .8, .7, .6, .5], serve: [10, 9, 8, 7, 6, 5, 4, 3], wait: [120, 105, 90, 75, 60, 50, 40, 30], bonus: [0, .05, .1, .15, .2, .3, .4, .5], ships: [3, 4, 5, 6, 8, 10, 12, 15], send: [180, 160, 140, 120, 100, 85, 70, 60] };
+const MENU_UP = 1.6, MENU_MAX = 20, STALL_UP = 1.3, BOX = 10, STARS = [0, 3, 8, 16, 30];
 /* お客さん：うさぎの品種。mark＝模様、c2＝模様の色、ec＝耳の色 */
 const BREEDS = [
   ['nether', 'ネザーランドドワーフ', '#f0a868', '#cf8548', { ear: 'short', mark: 'tan', c2: '#ffe9cf', size: .86 }],
@@ -104,7 +105,7 @@ const DECOS = [
   { id: 'mill', name: '風車', cost: 9000, lv: 8 },
   { id: 'sakura', name: 'さくらの木', cost: 24000, lv: 10 },
 ];
-const PLOTS = 12, PLOT_COST = [0, 0, 0, 0, 50, 140, 350, 750, 1500, 2800, 5000, 9000];
+const PLOTS = 24, PLOT_COST = [0, 0, 0, 0, 50, 140, 350, 750, 1500, 2800, 5000, 9000, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000, 220000, 280000, 350000];
 const HEARTS = [5, 15, 35, 70, 120];
 // 前の版の作物を、近い値段の新しい作物に置きかえる
 const OLD = { kabu: 'timothy2', tomato: 'oats', corn: 'timothy3', pumpkin: 'banana' };
@@ -128,7 +129,7 @@ const QUESTS = [
   { t: '注文を25件届ける', k: 'deliver', n: 25, r: 900, old: 12 },
   { t: '「商店街」で野菜料理屋さんを開く', k: 'biz_cook', n: 1, r: 1500 },
   { t: '料理を3回作る', k: 'cook', n: 3, r: 1500 },
-  { t: '畑を12面すべて広げる', k: 'plots', n: 12, r: 1500, old: 13 },
+  { t: '畑を12面に広げる', k: 'plots', n: 12, r: 1500, old: 13 },
   { t: '町の料理屋さん1軒と契約する', k: 'partners', n: 1, r: 2500 },
   { t: '提携先に3回納品する', k: 'part', n: 3, r: 3000 },
   { t: '月にんじんを収穫する', k: 'h_moon', n: 1, r: 3000, old: 14 },
@@ -149,12 +150,16 @@ addQ(18, { t: '料理屋さんで料理を5皿出す', k: 'served', n: 5, r: 150
 addQ(21, { t: '装備を+3まで強化する', k: 'plus', n: 3, r: 3000 }, { t: 'こもれびの森のぬしを追いはらう', k: 'boss2', n: 1, r: 8000 });
 addQ(24, { t: '霧の渓谷のぬしを追いはらう', k: 'boss3', n: 1, r: 25000 });
 addQ(30, { t: '凍てつく雪山のぬしを追いはらう', k: 'boss4', n: 1, r: 80000 }, { t: '星降る火山のぬしを追いはらう', k: 'boss5', n: 1, r: 250000 }, { t: '星と虹のフルコースを作る', k: 'c_star', n: 1, r: 300000 }, { t: '村の施設をすべて最大まで広げる', k: 'build', n: 30, r: 500000 });
+QUESTS.push({ t: '11の仕事をすべて自動にする', k: 'autos', n: 11, r: 400000 }, { t: '畑を24面すべて広げる', k: 'plots', n: 24, r: 600000 });
+// 目標のごほうび：遊び始めの小さいもの以外は6割にする（上から2けたに丸める）
+const REWARD = .6;
+for (const q of QUESTS) if (q.r > 40) { const v = q.r * REWARD, u = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); q.r = Math.round(v / u) * u; }
 const by = (a, id) => a.find(x => x.id === id);
 const item = id => id === 'wool' ? WOOL : crop(id) || by(DISHES, id) || by(MATS, id);
 const xpFor = l => Math.round(8 * Math.pow(l, 2.15));
 const Core = {
   fresh(now) {
-    const S = { v: 1, coin: 20, xp: 0, lv: 1, plots: Array.from({ length: 4 }, () => ({ c: null, p: 0, wet: 0, last: null })), inv: {}, buns: [Core.bun('shiro')], orders: [], deco: [], biz: {}, seen: {}, seeds: {}, know: {}, mats: {}, gear: [], gid: 1, vil: {}, boss: {}, trip: null, last: null, auto: {}, autoOff: {}, autoSeed: 'last', autoT: 0, cartT: 0, q: 0, qv: 3, skip: 0, skip2: 0, st: {}, seed: 'carrot', snd: true, mus: true, t: now };
+    const S = { v: 1, coin: 20, xp: 0, lv: 1, plots: Array.from({ length: 4 }, () => ({ c: null, p: 0, wet: 0, last: null })), inv: {}, buns: [Core.bun('shiro')], orders: [], deco: [], biz: {}, seen: {}, seeds: {}, know: {}, mats: {}, gear: [], gid: 1, vil: {}, boss: {}, trip: null, last: null, auto: {}, autoOff: {}, autoSeed: 'mix', first: true, autoT: 0, cartT: 0, q: 0, qv: 3, skip: 0, skip2: 0, st: {}, seed: 'carrot', snd: true, mus: true, t: now };
     S.orders.push({ who: 'nether', need: [['carrot', 3]], coin: 18, xp: 4 });
     while (S.orders.length < 3) S.orders.push(Core.order(S));
     return S;
@@ -172,6 +177,7 @@ const Core = {
     S.buns = S.buns.filter(b => by(BUNS, b.id)); if (!S.buns.length) S.buns = [Core.bun('shiro')];
     if (raw.qv === 2 && raw.q > Q3) { S.skip2 = raw.q; S.q = Q3; }
     if (raw.qv === undefined && raw.q > 12) { S.skip = raw.q; S.q = 12; } // 目標を増やす前の記録：受け取り済みの目標は飛ばす
+    if (!S.auto.sow) S.autoSeed = 'mix';
     S.qv = 3; if (S.biz.cook && !S.biz.cook.menu) { S.biz.cook.menu = Array(S.biz.cook.rank + 1).fill(null); S.biz.cook.acc = 0; } Core.ev = []; Core.quest(S);
     S.away = Math.max(0, (now - S.t) / 1000 || 0);
     Core.advance(S, S.away); S.t = now;
@@ -208,7 +214,7 @@ const Core = {
   plant(S, i, id) { const c = crop(id), o = S.plots[i]; if (!c || !o || o.c || c.lv > S.lv || S.coin < c.cost || (c.rare && !(S.seeds[id] > 0))) return false; if (c.rare) { S.seeds[id]--; Core.count(S, 'rare'); } S.coin -= c.cost; Object.assign(o, { c: id, p: 0, wet: 0, last: id }); Core.count(S, 'plant'); return true; },
   water(S, i) { if (Core.what(S, i) !== 'water') return false; S.plots[i].wet = .5; Core.count(S, 'water'); return true; },
   harvest(S, i) {
-    if (Core.what(S, i) !== 'harvest') return null; const o = S.plots[i], c = crop(o.c), gold = Math.random() < .07, n = gold ? YIELD * 2 : YIELD;
+    if (Core.what(S, i) !== 'harvest') return null; const o = S.plots[i], c = crop(o.c), gold = Math.random() < .07, n = Core.yld(S) * (gold ? 2 : 1);
     S.inv[c.id] = (S.inv[c.id] || 0) + n; o.c = null; o.p = 0; o.wet = 0; const seed = c.rare && Math.random() < .7; if (seed) S.seeds[c.id] = (S.seeds[c.id] || 0) + 1; Core.count(S, 'harvest'); Core.count(S, 'h_' + c.id);
     return { id: c.id, n, gold, seed, up: Core.gain(S, c.xp) };
   },
@@ -216,7 +222,7 @@ const Core = {
   deliver(S, k) { const o = S.orders[k]; if (!o || !Core.can(S, o)) return null; for (const [i, n] of o.need) S.inv[i] -= n; S.coin += o.coin; Core.count(S, 'deliver'); Core.meet(S, o.who); const up = Core.gain(S, o.xp); S.orders[k] = { wait: 6 }; return { ...o, up }; },
   skip(S, k) { if (S.orders[k] && !S.orders[k].wait) S.orders[k] = { wait: 20 }; },
   sell(S, id, n) { n = Math.min(n, S.inv[id] || 0); if (n <= 0) return 0; S.inv[id] -= n; const g = item(id).sell * n; S.coin += g; return g; },
-  feed(S, b, id) { const c = crop(id); if (!c || !(S.inv[id] > 0) || b.tum >= Core.tumMax(b)) return null; S.inv[id]--; const h = Core.hearts(b), like = by(BUNS, b.id).like === id; b.tum = Math.min(Core.tumMax(b), b.tum + 3 + (c.rare ? 9 : CROPS.indexOf(c) >> 1)); b.love += like || c.rare ? 3 : 1; Core.count(S, 'feed'); return { like, up: Core.hearts(b) > h }; },
+  feed(S, b, id) { const c = crop(id); if (!c || !(S.inv[id] > 0) || b.tum >= Core.tumMax(b)) return null; S.inv[id]--; const h = Core.hearts(b), like = by(BUNS, b.id).like === id; b.tum = Math.min(Core.tumMax(b), b.tum + 3 + (c.rare ? 9 : CROPS.indexOf(c) >> 1)); b.love += (like || c.rare ? 3 : 1) * (Core.aRun(S, 'care') > 2 ? 2 : 1); Core.count(S, 'feed'); return { like, up: Core.hearts(b) > h }; },
   brush(S, b) { if (b.wool < 1) return 0; b.wool = 0; const n = 1 + (Core.hearts(b) >= 3); S.inv.wool = (S.inv.wool || 0) + n; Core.count(S, 'brush'); return n; },
   /* ---- 商店街 ---- */
   ev: [],
@@ -233,21 +239,28 @@ const Core = {
   trade(S, sec) {
     const { stall, cook, part, net } = S.biz, ev = (k, o) => Core.ev.push({ k, ...o });
     if (stall) {
-      stall.acc += sec; const STALL_SEC = Core.rk(S, 'stall', 'sec') / Core.brisk(S);
+      stall.acc += sec; const STALL_SEC = Core.rk(S, 'stall', 'sec') / Core.brisk(S), FS = stall.hand ? 0 : FILL[stall.rank - 1], fill = () => Core.stock(S, 'stall', Core.stallKeep(S)); let turn = 0;
+      if (FS) { stall.re = (stall.re || 0) + sec; if (stall.re >= FS) { stall.re = 0; const n = fill(); if (n) ev('shelf', { n }); } }
       while (stall.acc >= STALL_SEC) {
-        const a = stall.slots.filter(Boolean); if (!a.length) { stall.acc = 0; break; }
+        if (FS && sec > FS && ++turn % 5 === 0) fill(); let a = stall.slots.filter(Boolean); if (!a.length && FS && sec > FS && fill()) a = stall.slots.filter(Boolean); if (!a.length) { stall.acc = 0; break; }
         stall.acc -= STALL_SEC; const o = a[Math.floor(Math.random() * a.length)], n = Math.min(o.n, 1 + Math.floor(Math.random() * 3)), g = Math.round(item(o.id).sell * STALL_UP * Core.far(S) * n);
         o.n -= n; if (!o.n) stall.slots[stall.slots.indexOf(o)] = null; S.coin += g; Core.count(S, 'stall', n); Core.meet(S, anyBreed()); ev('stall', { coin: g, id: o.id, n });
       }
     }
     if (cook) {
       // レストラン：作った料理をお客さんに出す
-      const sec1 = MENU_SEC / Core.brisk(S); cook.acc += sec;
-      while (cook.acc >= sec1) { const a = cook.menu.filter(Boolean); if (!a.length) { cook.acc = 0; break; } cook.acc -= sec1; const o = a[Math.floor(Math.random() * a.length)], g = Math.round(item(o.id).sell * MENU_UP * Core.far(S)); if (!--o.n) cook.menu[cook.menu.indexOf(o)] = null; S.coin += g; Core.count(S, 'served'); Core.meet(S, anyBreed()); ev('serve', { coin: g, id: o.id }); }
+      const sec1 = Core.rk(S, 'cook', 'serve') / Core.brisk(S), FS = cook.hand ? 0 : FILL[cook.rank - 1], fill = () => Core.stock(S, 'cook', Core.keepD(S, cook.left ?? 5)); let turn = 0; cook.acc += sec;
+      if (FS) { cook.re = (cook.re || 0) + sec; if (cook.re >= FS) { cook.re = 0; const n = fill(); if (n) ev('dish', { n }); } }
+      while (cook.acc >= sec1) { if (FS && sec > FS && ++turn % 5 === 0) fill(); let a = cook.menu.filter(Boolean); if (!a.length && FS && sec > FS && fill()) a = cook.menu.filter(Boolean); if (!a.length) { cook.acc = 0; break; } cook.acc -= sec1; const o = a[Math.floor(Math.random() * a.length)], g = Math.round(item(o.id).sell * MENU_UP * Core.far(S)); if (!--o.n) cook.menu[cook.menu.indexOf(o)] = null; S.coin += g; Core.count(S, 'served'); Core.meet(S, anyBreed()); ev('serve', { coin: g, id: o.id }); }
     }
     if (cook) cook.pots = cook.pots.map(p => { if (!p) return p; p.t -= sec; if (p.t > 0) return p; S.inv[p.id] = (S.inv[p.id] || 0) + 3; ev('cook', { id: p.id, n: 3 }); return null; });
     if (part) for (const p of Object.values(part.shops)) if (p.wait > 0) { p.wait -= sec; if (p.wait <= 0) p.wait = 0; }
     if (net) net.ships = net.ships.filter(b => { b.t -= sec; if (b.t > 0) return true; S.coin += b.coin; ev('net', { coin: b.coin, id: b.id }); return false; });
+    // 拡張したお店では、うさぎが調理・納品・発送を引き受ける
+    const due = (b, k, from) => { if (!b || b.rank < from || b[k + 'Off']) return false; b[k + 'T'] = (b[k + 'T'] || 0) + sec; if (b[k + 'T'] < FILL[b.rank - 1]) return false; b[k + 'T'] = 0; return true; };
+    if (due(cook, 'make', 3)) Core.autoCook(S);
+    if (due(part, 'give', 2)) for (const id in part.shops) { const r = Core.supply(S, id); if (r) ev('give', { coin: r.coin, up: r.up }); }
+    if (due(net, 'send', 2)) { const r = Core.autoShip(S); if (r) ev('sent', { up: r.up }); }
   },
   openBiz(S, id) {
     const b = by(BIZ, id); if (S.biz[id] || S.lv < b.lv || S.coin < b.cost) return false; S.coin -= b.cost; Core.count(S, 'biz_' + id);
@@ -259,6 +272,41 @@ const Core = {
   offShelf(S, k) { const a = S.biz.stall.slots, o = a[k]; if (!o) return; S.inv[o.id] = (S.inv[o.id] || 0) + o.n; a[k] = null; },
   // 注文と納品で使う数。まとめて操作するときは、この分を残す
   wanted(S) { const w = {}; for (const a of [...S.orders.map(o => o.need), ...Object.values(S.biz.part?.shops || {}).map(o => o.need && [o.need])]) for (const [i, n] of a || []) w[i] = (w[i] || 0) + n; return w; },
+  yld: S => YIELD + Core.aRun(S, 'soil'),
+  // オンラインに回す、高く売れる作物。それ以外は直売所で売る
+  tops: S => S.biz.net ? CROPS.filter(c => c.lv <= S.lv).sort((a, b) => b.sell - a.sell).slice(0, 4).map(c => c.id) : [],
+  // 直売所用に多めに育てる、早くお金になる作物
+  quick(S) { if (!S.biz.stall) return []; const T = Core.tops(S), r = c => (c.sell - c.cost / YIELD) / c.time; return CROPS.filter(c => c.lv <= S.lv && !T.includes(c.id)).sort((a, b) => r(b) - r(a)).slice(0, 3).map(c => c.id); },
+  // 直売所に並べず、倉庫に残す数。決めていないときは作物ごとに使い道で変える
+  stallKeep(S) { const n = S.biz.stall?.left; if (n != null) return Core.keep(S, n); const w = Core.keep(S, S.biz.net ? 8 : 10); for (const id of Core.tops(S)) w[id] += 12; for (const id of Core.quick(S)) w[id] = Math.min(w[id], 12); for (const o of S.orders) for (const [i, k] of o.need || []) w[i] = Math.max(w[i] || 0, k + 5); return w; },
+  // 少ない料理から順に作る。注文と納品で使う作物には手を付けない
+  autoCook(S, w = Core.wanted(S)) {
+    const B = S.biz.cook; if (!B.pots.includes(null)) return null; const D = Core.due(S, 1), real = {}, q = Core.dueNeed(S, 1); for (const o of S.orders) for (const [i, n] of o.need || []) real[i] = (real[i] || 0) + n;
+    // 注文と目標の料理を先に作り、その材料はほかの料理に使わない。提携先の予約よりも優先する
+    for (const id in D) if (by(DISHES, id).need.every(([i, k]) => Core.spare(S, i, real) >= k)) return Core.cook(S, id);
+    w = { ...w }; for (const i in q) w[i] = Math.max(w[i] || 0, (real[i] || 0) + q[i]); const have = d => (S.inv[d.id] || 0) + B.menu.reduce((a, o) => a + (o?.id === d.id ? o.n : 0), 0) + B.pots.filter(p => p?.id === d.id).length * 3;
+    const d = DISHES.filter(d => !d.rare && !Core.dishLock(S, d) && have(d) < 20 && d.need.every(([i, k]) => Core.spare(S, i, w) >= k)).sort((a, b) => have(a) - have(b) || b.sell - a.sell)[0]; return d ? Core.cook(S, d.id) : null;
+  },
+  autoShip(S, w = Core.keep(S)) { if (S.biz.net.ships.length >= Core.rk(S, 'net', 'ships')) return null; const c = CROPS.filter(c => Core.spare(S, c.id, w) >= BOX).sort((a, b) => b.sell - a.sell)[0]; return c ? Core.ship(S, c.id) : (S.inv.wool || 0) >= 30 + BOX ? Core.ship(S, 'wool') : null; },
+  // 自動で運ぶときに倉庫へ残す数：注文と納品の分＋作物をn個ずつ
+  // 種まき機「おまかせ」：注文・納品・料理をふまえ、いちばん足りない作物を選ぶ
+  // 6面に1面は、直売所用の作物を順番に育てる
+  pick(S, i) { const Q = i % 6 === 5 ? Core.quick(S).filter(id => by(CROPS, id).cost <= S.coin) : []; if (Q.length) return Q.sort((a, b) => (S.inv[a] || 0) - (S.inv[b] || 0))[0]; const g = {}, w = Core.wanted(S); for (const o of S.plots) if (o.c) g[o.c] = (g[o.c] || 0) + Core.yld(S); const T = Core.tops(S), v = c => ((S.inv[c.id] || 0) + (g[c.id] || 0) - (w[c.id] || 0)) / (T.includes(c.id) ? 36 : 12); return CROPS.filter(c => c.lv <= S.lv && c.cost <= S.coin).sort((a, b) => v(a) - v(b) || b.sell - a.sell)[0]?.id; },
+  keep(S, n = 5) { const w = Core.wanted(S), q = Core.dueNeed(S, 1); for (const i in q) w[i] = (w[i] || 0) + q[i]; for (const c of CROPS) w[c.id] = (w[c.id] || 0) + n; return w; },
+  // 料理をn皿ずつ残す（探検に持っていく分）
+  keepD(S, n) { const w = Core.wanted(S); for (const d of DISHES) w[d.id] = (w[d.id] || 0) + n; return w; },
+  // 「おとどけ」の注文にまだ足りない作物（育てている分は、足りているとみなす）。注文の順に並ぶ
+  // 注文・目標でこれから作る必要がある料理。q＝目標の分も含める
+  due(S, q) {
+    const B = S.biz.cook, r = {}; if (!B) return r; const w = Core.wanted(S), k = q && QUESTS[S.q]?.k; if (k?.startsWith('c_') && !S.st[k]) { const id = k.slice(2); w[id] = Math.max(w[id] || 0, (S.inv[id] || 0) + 1); }
+    for (const d of DISHES) { if (d.rare || Core.dishLock(S, d)) continue; const n = (w[d.id] || 0) - (S.inv[d.id] || 0) - B.pots.filter(p => p?.id === d.id).length * 3; if (n > 0) r[d.id] = Math.ceil(n / 3); } return r;
+  },
+  // その料理に使う作物の数
+  dueNeed(S, q) { const D = Core.due(S, q), w = {}; for (const id in D) for (const [i, n] of by(DISHES, id).need) w[i] = (w[i] || 0) + n * D[id]; return w; },
+  short(S, q) { const w = Core.dueNeed(S, q), r = [], k = q && QUESTS[S.q]?.k; if (k?.startsWith('h_') && !S.st[k]) { const id = k.slice(2); w[id] = Math.max(w[id] || 0, (S.inv[id] || 0) + 1); } for (const o of S.orders) for (const [i, n] of o.need || []) w[i] = (w[i] || 0) + n; for (const id in w) { const c = by(CROPS, id); if (!c || c.lv > S.lv) continue; const n = w[id] - (S.inv[id] || 0) - S.plots.filter(o => o.c === id).length * Core.yld(S); if (n > 0) r.push(id); } return r; },
+  // 種まき機とうさぎが植える。注文の作物を先にしても、その畑の「前と同じ種」は変えない
+  firstSeed: S => S.first ? Core.short(S, 1).find(id => by(CROPS, id).cost <= S.coin) : undefined,
+  sow(S, i, ids) { const o = S.plots[i], l = o?.last, f = Core.firstSeed(S); if (f && Core.plant(S, i, f)) { if (l) o.last = l; return true; } return ids.some(id => id && Core.plant(S, i, id)); },
   spare(S, id, w) { return Math.max(0, (S.inv[id] || 0) - (w[id] || 0)); },
   stock(S, k, w = Core.wanted(S)) { const cook = k === 'cook', put = cook ? Core.putMenu : Core.putShelf; let t = 0; for (const c of (cook ? DISHES : CROPS).filter(c => Core.spare(S, c.id, w) > 0).sort((a, b) => b.sell * Math.min(20, Core.spare(S, b.id, w)) - a.sell * Math.min(20, Core.spare(S, a.id, w)))) t += put(S, c.id, Core.spare(S, c.id, w)); return t; },
   feedAll(S) { const w = Core.wanted(S), a = [], low = CROPS.slice().sort((x, y) => x.sell - y.sell); for (const b of S.buns.filter(b => b.tum < Core.tumMax(b) / 2)) { let n = 0; while (b.tum < Core.tumMax(b) - 2) { const k = by(BUNS, b.id).like, id = Core.spare(S, k, w) > 0 ? k : low.find(c => Core.spare(S, c.id, w) > 0)?.id; if (!id || !Core.feed(S, b, id)) break; n++; } if (n) a.push(b.id); } return a; },
@@ -285,6 +333,6 @@ const Core = {
   buyPlot(S) { const c = PLOT_COST[S.plots.length]; if (S.plots.length >= PLOTS || S.coin < c) return false; S.coin -= c; S.plots.push({ c: null, p: 0, wet: 0, last: null }); return true; },
   buyBun(S, id) { const b = by(BUNS, id); if (S.buns.some(x => x.id === id) || b.lv > S.lv || S.coin < b.cost) return false; S.coin -= b.cost; S.buns.push(Core.bun(id)); return true; },
   buyDeco(S, id) { const d = by(DECOS, id); if (S.deco.includes(id) || d.lv > S.lv || S.coin < d.cost) return false; S.coin -= d.cost; S.deco.push(id); return true; },
-  qn(S, q) { return q.k === 'plots' ? S.plots.length : q.k === 'buns' ? S.buns.length : q.k === 'decos' ? S.deco.length : q.k === 'seen' ? Object.keys(S.seen).length : q.k === 'partners' ? Object.keys(S.biz.part?.shops || {}).length : q.k === 'stars' ? (S.biz.net ? Core.stars(S) : 0) : S.st[q.k] || 0; },
+  qn(S, q) { return q.k === 'plots' ? S.plots.length : q.k === 'autos' ? Core.jobs(S).filter(j => j.r >= 1).length : q.k === 'buns' ? S.buns.length : q.k === 'decos' ? S.deco.length : q.k === 'seen' ? Object.keys(S.seen).length : q.k === 'partners' ? Object.keys(S.biz.part?.shops || {}).length : q.k === 'stars' ? (S.biz.net ? Core.stars(S) : 0) : S.st[q.k] || 0; },
   claim(S) { const q = QUESTS[S.q]; if (!q || Core.qn(S, q) < q.n) return 0; S.q++; S.coin += q.r; Core.quest(S); return q.r; },
 };
