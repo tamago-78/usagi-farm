@@ -259,7 +259,7 @@ const Core = {
     // 拡張したお店では、うさぎが調理・納品・発送を引き受ける
     const due = (b, k, from) => { if (!b || b.rank < from || b[k + 'Off']) return false; b[k + 'T'] = (b[k + 'T'] || 0) + sec; if (b[k + 'T'] < FILL[b.rank - 1]) return false; b[k + 'T'] = 0; return true; };
     if (due(cook, 'make', 3)) Core.autoCook(S);
-    if (due(part, 'give', 2)) for (const id in part.shops) { const r = Core.supply(S, id); if (r) ev('give', { coin: r.coin, up: r.up }); }
+    if (due(part, 'give', 2)) for (const id in part.shops) { const r = Core.canGive(S, id) && Core.supply(S, id); if (r) ev('give', { coin: r.coin, up: r.up }); }
     if (due(net, 'send', 2)) { const r = Core.autoShip(S); if (r) ev('sent', { up: r.up }); }
   },
   openBiz(S, id) {
@@ -303,7 +303,16 @@ const Core = {
   },
   // その料理に使う作物の数
   dueNeed(S, q) { const D = Core.due(S, q), w = {}; for (const id in D) for (const [i, n] of by(DISHES, id).need) w[i] = (w[i] || 0) + n * D[id]; return w; },
-  short(S, q) { const w = Core.dueNeed(S, q), r = [], k = q && QUESTS[S.q]?.k; if (k?.startsWith('h_') && !S.st[k]) { const id = k.slice(2); w[id] = Math.max(w[id] || 0, (S.inv[id] || 0) + 1); } for (const o of S.orders) for (const [i, n] of o.need || []) w[i] = (w[i] || 0) + n; for (const id in w) { const c = by(CROPS, id); if (!c || c.lv > S.lv) continue; const n = w[id] - (S.inv[id] || 0) - S.plots.filter(o => o.c === id).length * Core.yld(S); if (n > 0) r.push(id); } return r; },
+  // まだ足りない作物を、まく順に並べる。1 注文の作物（あと少しでそろう注文から） 2 注文の料理の材料 3 目標の分
+  short(S, q) {
+    const w = {}, r = [], miss = o => o.need.filter(([i, n]) => (S.inv[i] || 0) < n).length;
+    const add = (id, n) => { w[id] = (w[id] || 0) + n; const c = by(CROPS, id); if (c && c.lv <= S.lv && !r.includes(id) && w[id] > (S.inv[id] || 0) + S.plots.filter(o => o.c === id).length * Core.yld(S)) r.push(id); };
+    for (const o of S.orders.filter(o => o.need).sort((a, b) => miss(a) - miss(b))) for (const [i, n] of o.need) add(i, n);
+    const D = Core.dueNeed(S); for (const id in D) add(id, D[id]); if (!q) return r;
+    const G = Core.dueNeed(S, 1); for (const id in G) if (G[id] > (D[id] || 0)) add(id, G[id] - (D[id] || 0));
+    const k = QUESTS[S.q]?.k; if (k?.startsWith('h_') && !S.st[k]) { const id = k.slice(2); add(id, Math.max(1, (S.inv[id] || 0) + 1 - (w[id] || 0))); }
+    return r;
+  },
   // 種まき機とうさぎが植える。注文の作物を先にしても、その畑の「前と同じ種」は変えない
   firstSeed: S => S.first ? Core.short(S, 1).find(id => by(CROPS, id).cost <= S.coin) : undefined,
   sow(S, i, ids) { const o = S.plots[i], l = o?.last, f = Core.firstSeed(S); if (f && Core.plant(S, i, f)) { if (l) o.last = l; return true; } return ids.some(id => id && Core.plant(S, i, id)); },
@@ -316,6 +325,8 @@ const Core = {
   trust: p => Math.min(5, p.n / 2 | 0),
   pay: (S, p) => Math.round(item(p.need[0]).sell * p.need[1] * (1.8 + Core.trust(p) * .12 + Core.rk(S, 'part', 'bonus')) * Core.far(S)),
   sign(S, id) { const p = by(PARTNERS, id); if (S.biz.part.shops[id] || S.lv < p.lv || S.coin < p.cost) return false; S.coin -= p.cost; S.biz.part.shops[id] = { n: 0, wait: 0, need: Core.want(S, id) }; return true; },
+  // 自動の納品は、「おとどけ」で使う分を残せるときだけ
+  canGive(S, id) { const p = S.biz.part.shops[id], [i, n] = p.need; return !p.wait && (S.inv[i] || 0) >= n + S.orders.reduce((a, o) => a + (o.need || []).reduce((a, [k, m]) => a + (k === i ? m : 0), 0), 0); },
   supply(S, id) { const p = S.biz.part.shops[id]; if (!p || p.wait > 0 || !Core.has(S, [p.need])) return null; const coin = Core.pay(S, p), [i, n] = p.need, t = Core.trust(p); S.inv[i] -= n; S.coin += coin; p.n++; p.wait = Core.rk(S, 'part', 'wait'); p.need = Core.want(S, id); Core.count(S, 'part'); return { coin, better: Core.trust(p) > t, up: Core.gain(S, Math.round(by(CROPS, i).xp * n * .5)) }; },
   stars: S => STARS.filter(n => (S.st.net || 0) >= n).length,
   boxPay: (S, id) => Math.round(item(id).sell * BOX * (1.6 + Core.stars(S) * .15) * Core.far(S)),

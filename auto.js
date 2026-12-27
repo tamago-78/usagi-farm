@@ -29,7 +29,7 @@ Object.assign(Core, {
   haul(S, quiet) {
     const n = Core.aRun(S, 'cart'); if (!n) return; const keep = () => Core.keep(S), B = S.biz; let done = 0, coin = 0, up = 0, post = 0;
     S.orders.forEach((o, k) => { const r = Core.deliver(S, k); if (r) { done++; post += r.coin; up += r.up; } }); if (post) Core.ev.push({ k: 'post', coin: post });
-    if (n > 2 && B.part) for (const [id, o] of Object.entries(B.part.shops)) if (!o.wait && Core.has(S, [o.need])) { const r = Core.supply(S, id); if (r) { done++; coin += r.coin; up += r.up; } }
+    if (n > 2 && B.part) for (const id in B.part.shops) if (Core.canGive(S, id)) { const r = Core.supply(S, id); if (r) { done++; coin += r.coin; up += r.up; } }
     if (n > 1 && B.cook) {
       const r = Core.autoCook(S, keep()); if (r) { done++; up += r.up; }
       done += Core.stock(S, 'cook', Core.keepD(S, B.cook.left ?? 0)) > 0;
